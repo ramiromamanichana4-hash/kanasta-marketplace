@@ -1,20 +1,20 @@
 # Kanasta Marketplace
 
+## Ejecutar en Windows
+
+1. Descarga y extrae el ZIP del proyecto.
+2. Abre la carpeta extraída y haz doble clic en `iniciar.bat`.
+3. Espera a que se abra la tienda en `http://127.0.0.1:5500`.
+4. No cierres la ventana negra mientras uses la página.
+
 ## Ejecutar en Visual Studio Code
 
-1. Abre esta carpeta en VS Code.
-2. Instala la extensión **Python** de Microsoft si VS Code te la solicita.
-3. Presiona **F5** y selecciona **Kanasta Marketplace (Python)**.
-4. Se abrirá la tienda en `http://localhost:5500`.
+Abre esta carpeta en VS Code, presiona **F5** y selecciona
+**Kanasta Marketplace (Python)**. VS Code abrirá la página automáticamente.
 
-También puedes abrir la terminal de VS Code y ejecutar:
-
-```sh
-python server.py
-```
-
-En macOS o Linux, si el comando `python` no existe, usa `python3 server.py`.
-Detén el servidor con **Ctrl+C**.
+También puedes abrir una terminal en esta carpeta y ejecutar `py server.py`
+en Windows o `python3 server.py` en macOS/Linux. Detén el servidor con
+**Ctrl+C**.
 
 ## Modo administrador
 
