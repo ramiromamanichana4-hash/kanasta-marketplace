@@ -27,10 +27,6 @@ button{cursor:pointer}
 .wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .num{font-variant-numeric:tabular-nums}
 
-/* Aviso demo */
-.demo{background:var(--accent-soft);color:var(--fg);font-size:13px}
-.demo .wrap{padding-block:6px;text-align:center}
-
 /* Header */
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--brand);color:var(--brand-fg)}
 .top-row{display:flex;align-items:center;gap:16px;padding-block:12px}
