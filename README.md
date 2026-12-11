@@ -1,23 +1,26 @@
 # Kanasta Marketplace
 
-## Ejecutar (elige una opción)
-**A. Sin servidor (la más simple):** haz doble clic en `index.html`. Funciona directo en el navegador.
+## Ejecutar en Visual Studio Code
 
-**B. Visual Studio Code:** Archivo > Abrir carpeta > `kanasta` > F5 > elige "Tienda (Chrome, sin servidor)" o Edge.
+1. Abre esta carpeta en VS Code.
+2. Instala la extensión **Python** de Microsoft si VS Code te la solicita.
+3. Presiona **F5** y selecciona **Kanasta Marketplace (Python)**.
+4. Se abrirá la tienda en `http://localhost:5500`.
 
-**C. Con servidor local (localhost):** doble clic en `iniciar.bat` (necesita Node.js o Python), o en la terminal de VS Code: `node server.js` y abre http://localhost:5500.
-Si el navegador dice "localhost rechazó la conexión", el servidor no está corriendo: déjalo abierto mientras usas la página.
+También puedes abrir la terminal de VS Code y ejecutar:
 
-## Estructura
-- `index.html`: la página
-- `css/styles.css`: estilos
-- `js/app.js`: catálogo, favoritos y carrito
-- `js/pagos.js`: métodos de pago
+```sh
+python server.py
+```
 
-## Importante
-Los pagos son simulados: no cobran ni envían datos. Para cobrar de verdad necesitas
-una pasarela (Culqi, Izipay, Niubiz o Mercado Pago) y un servidor propio.
+En macOS o Linux, si el comando `python` no existe, usa `python3 server.py`.
+Detén el servidor con **Ctrl+C**.
 
-## Imágenes
-Abre `fotos.html`, descarga cada foto y guárdala en `img/` con el nombre indicado (1.jpg a 26.jpg).
-Si falta alguna, se muestra su ilustración.
+## Modo administrador
+
+El botón **Administrar productos** está al final de la página. Este panel de
+demostración agrega, edita y quita productos, pero guarda los cambios solo en
+el navegador actual. No tiene inicio de sesión ni publica los cambios para
+otros visitantes.
+
+Los pagos de esta tienda son simulados; no cobran ni envían datos.

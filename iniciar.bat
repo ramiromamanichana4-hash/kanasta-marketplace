@@ -1,18 +1,12 @@
 @echo off
 cd /d "%~dp0"
-where node >nul 2>nul
-if %errorlevel%==0 (
-  start "Servidor Kanasta" cmd /k node server.js
-  timeout /t 2 >nul
-  start "" http://localhost:5500
-  exit /b
-)
 where python >nul 2>nul
 if %errorlevel%==0 (
-  start "Servidor Kanasta" cmd /k python -m http.server 5500
+  start "Servidor Kanasta" cmd /k python server.py
   timeout /t 2 >nul
   start "" http://localhost:5500
   exit /b
 )
-rem Sin Node ni Python: abre el archivo directamente (funciona igual)
-start "" "%~dp0index.html"
+echo Python no está instalado o no está agregado al PATH.
+echo Instala Python y vuelve a ejecutar este archivo.
+pause

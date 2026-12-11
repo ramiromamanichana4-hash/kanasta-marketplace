@@ -2,29 +2,19 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "STRIDE (Python)",
+      "label": "Kanasta Marketplace (Python)",
       "type": "shell",
-      "command": "python3 server.py",
+      "command": "python server.py",
       "isBackground": true,
       "problemMatcher": {
         "pattern": { "regexp": "^$" },
         "background": {
           "activeOnStart": true,
-          "beginsPattern": "Servidor listo",
+          "beginsPattern": "Iniciando servidor",
           "endsPattern": "Servidor listo"
         }
       },
-      "presentation": { "reveal": "silent", "panel": "dedicated" }
-    },
-    {
-      "label": "servidor (Python)",
-      "type": "shell",
-      "command": "python -m http.server 5500",
-      "isBackground": true,
-      "problemMatcher": {
-        "pattern": { "regexp": "^$" },
-        "background": { "activeOnStart": true, "beginsPattern": "Serving HTTP", "endsPattern": "Serving HTTP" }
-      }
+      "presentation": { "reveal": "always", "panel": "dedicated" }
     }
   ]
 }
