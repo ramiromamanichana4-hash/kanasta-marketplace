@@ -77,7 +77,9 @@ const state = {
 
 /* Fotos propias: guarda el archivo en img/ y agrégalo aquí, ej. { 1: 'img/celular.jpg' } */
 const FOTOS = {};
-const foto = p => `<img src="${FOTOS[p.id] || `img/${p.id}.jpg`}" onerror="this.onerror=null;this.src='img/${p.id}.svg'" alt="">`;
+const foto = p => p.id>P.length
+  ? `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[p.cat]}</svg>`
+  : `<img src="${FOTOS[p.id] || `img/${p.id}.jpg`}" onerror="this.onerror=null;this.src='img/${p.id}.svg'" alt="">`;
 
 function cardHTML(p){
   const c = catOf(p.cat), off = pct(p);
