@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "STRIDE (Python)",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/server.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "STRIDE (Chrome)",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:5500"
+    },
+    {
+      "name": "STRIDE (Edge)",
+      "type": "msedge",
+      "request": "launch",
+      "url": "http://localhost:5500"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "STRIDE: servidor y Chrome",
+      "configurations": ["STRIDE (Python)", "STRIDE (Chrome)"],
+      "stopAll": true
+    }
+  ]
+}

@@ -2,5 +2,5 @@
   "name": "kanasta",
   "version": "1.0.0",
   "private": true,
-  "scripts": { "start": "node server.js" }
+  "scripts": { "start": "python3 server.py" }
 }
