@@ -94,9 +94,29 @@
       </div>
     </div>
   </section>
+
+  <section class="admin-panel" id="adminPanel" hidden>
+    <div class="sec-head">
+      <div><h3>Administrar productos</h3><p class="admin-notice">Panel local de prueba: los cambios se guardan en este navegador, no se publican para otras personas y no hay inicio de sesión.</p></div>
+      <button class="toggle-filters" id="closeAdmin">Cerrar</button>
+    </div>
+    <form class="admin-form" id="adminForm">
+      <input id="adminName" name="name" type="text" maxlength="120" placeholder="Nombre del producto" required>
+      <select id="adminCategory" name="category" required></select>
+      <input id="adminPrice" name="price" type="number" min="0.01" step="0.01" placeholder="Precio (S/)" required>
+      <input id="adminOldPrice" name="oldPrice" type="number" min="0.01" step="0.01" placeholder="Precio anterior (opcional)">
+      <input id="adminSeller" name="seller" type="text" maxlength="80" placeholder="Vendedor" required>
+      <label class="admin-checkbox"><input id="adminFree" name="free" type="checkbox"> Envío gratis</label>
+      <div class="admin-form-actions">
+        <button class="btn btn-primary" id="adminSave" type="submit">Agregar producto</button>
+        <button class="btn btn-secondary" id="adminCancel" type="button" hidden>Cancelar edición</button>
+      </div>
+    </form>
+    <div class="admin-list" id="adminList"></div>
+  </section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 Kanasta · Proyecto de práctica</span><span>Hecho con HTML, CSS y JavaScript</span></div></footer>
+<footer><div class="wrap"><span>© 2026 Kanasta · Proyecto de práctica</span><span>Hecho con HTML, CSS y JavaScript</span><button class="link admin-toggle" id="adminToggle" type="button">Administrar productos</button></div></footer>
 
 <div class="overlay" id="overlay" hidden></div>
 <aside class="drawer" id="drawer" hidden aria-label="Carrito de compras">

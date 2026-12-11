@@ -48,13 +48,23 @@ const P = [
  ['Aceite de oliva extra virgen 1 L', 'super', 42, null, 4.6, 980, false, 'Despensa', {'Contenido':'1 L','Tipo':'Extra virgen'}],
  ['Pack de agua mineral 6 × 2.5 L', 'super', 24, 29, 4.5, 3105, false, 'Despensa', {'Contenido':'6 × 2.5 L','Tipo':'Sin gas'}],
 ];
-const PRODUCTS = P.map((p,i)=>({id:i+1,name:p[0],cat:p[1],price:p[2],old:p[3],rating:p[4],reviews:p[5],free:p[6]||p[2]>=99,seller:p[7],specs:p[8]}));
+const initialProducts = P.map((p,i)=>({id:i+1,name:p[0],cat:p[1],price:p[2],old:p[3],rating:p[4],reviews:p[5],free:p[6]||p[2]>=99,seller:p[7],specs:p[8]}));
+const savedProducts = load('kanasta-products', null);
+let PRODUCTS = Array.isArray(savedProducts) && savedProducts.every(isValidProduct) ? savedProducts : initialProducts;
 
 const $ = s => document.querySelector(s);
 const fmt = n => 'S/ ' + n.toLocaleString('es-PE',{minimumFractionDigits:0,maximumFractionDigits:2});
 const catOf = id => CATS.find(c=>c.id===id);
+const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const stars = r => '★★★★★'.slice(0,Math.round(r)) + '☆☆☆☆☆'.slice(0,5-Math.round(r));
 const pct = p => p.old ? Math.round((1-p.price/p.old)*100) : 0;
+function isValidProduct(product){
+  return product && Number.isInteger(product.id) && typeof product.name==='string' &&
+    CATS.some(category=>category.id===product.cat) && Number.isFinite(product.price) &&
+    (product.old===null || Number.isFinite(product.old)) && Number.isFinite(product.rating) &&
+    Number.isInteger(product.reviews) && typeof product.free==='boolean' &&
+    typeof product.seller==='string' && product.specs && typeof product.specs==='object';
+}
 
 function load(k, d){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; }catch(e){ return d; } }
 function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -71,7 +81,7 @@ const foto = p => `<img src="${FOTOS[p.id] || `img/${p.id}.jpg`}" onerror="this.
 
 function cardHTML(p){
   const c = catOf(p.cat), off = pct(p);
-  return `<article class="card" data-id="${p.id}" tabindex="0" role="button" aria-label="${p.name}">
+  return `<article class="card" data-id="${p.id}" tabindex="0" role="button" aria-label="${escapeHTML(p.name)}">
     ${off>=20?'<span class="tag">Oferta</span>':''}
     <button class="fav" data-fav="${p.id}" aria-pressed="${state.favs.has(p.id)}" aria-label="Agregar a favoritos"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
     <div class="img" style="background:${c.color}">${foto(p)}</div>
@@ -80,7 +90,7 @@ function cardHTML(p){
       <div class="price-row"><span class="price num">${fmt(p.price)}</span>${off?`<span class="off">${off}% OFF</span>`:''}</div>
       ${p.price>=300?`<span class="installments num">12 cuotas de ${fmt(Math.round(p.price/12*100)/100)} sin interés</span>`:''}
       ${p.free?'<span class="ship">Envío gratis</span>':''}
-      <span class="name">${p.name}</span>
+      <span class="name">${escapeHTML(p.name)}</span>
       <span class="rating"><span class="stars">${stars(p.rating)}</span><span class="num">${p.rating} (${p.reviews.toLocaleString('es-PE')})</span></span>
     </div>
   </article>`;
@@ -118,7 +128,7 @@ function renderGrid(){
   if(state.onlyFav) title = 'Mis favoritos';
   $('#catalogTitle').textContent = title;
 }
-function renderAll(){ renderNav(); renderGrid(); updateBadges(); }
+function renderAll(){ renderNav(); renderCats(); renderRail(); renderGrid(); updateBadges(); }
 
 function updateBadges(){
   const n = Object.values(state.cart).reduce((a,b)=>a+b,0);
@@ -148,12 +158,12 @@ function openProduct(id){
   const p = PRODUCTS.find(x=>x.id===id), c = catOf(p.cat), off=pct(p);
   modalQty = 1;
   const ov = $('#overlay');
-  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${p.name}">
+  ov.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${escapeHTML(p.name)}">
     <button class="close" data-close aria-label="Cerrar"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="m-img" style="background:${c.color}">${foto(p)}</div>
     <div class="m-info">
       <span class="seller">Nuevo · ${p.reviews.toLocaleString('es-PE')} vendidos · ${c.name}</span>
-      <h2>${p.name}</h2>
+      <h2>${escapeHTML(p.name)}</h2>
       <span class="rating"><span class="stars">${stars(p.rating)}</span><span class="num">${p.rating} de 5</span></span>
       ${p.old?`<span class="old num">${fmt(p.old)}</span>`:''}
       <div class="price-row"><span class="price num" style="font-size:32px">${fmt(p.price)}</span>${off?`<span class="off">${off}% OFF</span>`:''}</div>
@@ -164,8 +174,8 @@ function openProduct(id){
       </div>
       <button class="btn btn-primary" data-buy="${p.id}">Comprar ahora</button>
       <button class="btn btn-secondary" data-add="${p.id}">Agregar al carrito</button>
-      <span class="seller">Vendido por <b>${p.seller}</b> · Compra protegida</span>
-      <ul class="specs">${Object.entries(p.specs).map(([k,v])=>`<li><span>${k}</span><span>${v}</span></li>`).join('')}</ul>
+      <span class="seller">Vendido por <b>${escapeHTML(p.seller)}</b> · Compra protegida</span>
+      <ul class="specs">${Object.entries(p.specs).map(([k,v])=>`<li><span>${escapeHTML(k)}</span><span>${escapeHTML(v)}</span></li>`).join('')}</ul>
     </div></div>`;
   ov.hidden = false; ov.querySelector('[data-close]').focus();
 }
@@ -183,7 +193,7 @@ function renderCart(){
   body.innerHTML = ids.map(id=>{
     const p=PRODUCTS.find(x=>x.id==id), q=state.cart[id]; sub+=p.price*q; if(p.old) saved+=(p.old-p.price)*q;
     return `<div class="line"><div class="thumb" style="background:${catOf(p.cat).color}">${foto(p)}</div>
-      <div class="t"><div>${p.name}</div><div class="qty" style="margin-top:6px"><button data-cq="${id}" data-d="-1" aria-label="Menos">−</button><span class="num">${q}</span><button data-cq="${id}" data-d="1" aria-label="Más">+</button></div><br><button class="rm" data-rm="${id}">Eliminar</button></div>
+      <div class="t"><div>${escapeHTML(p.name)}</div><div class="qty" style="margin-top:6px"><button data-cq="${id}" data-d="-1" aria-label="Menos">−</button><span class="num">${q}</span><button data-cq="${id}" data-d="1" aria-label="Más">+</button></div><br><button class="rm" data-rm="${id}">Eliminar</button></div>
       <b class="num">${fmt(p.price*q)}</b></div>`;
   }).join('');
   const ship = sub>=99 ? 0 : 9.9;
@@ -228,6 +238,107 @@ $('#fFav').onchange = e=>{ state.onlyFav=e.target.checked; renderGrid(); };
 $('#fSort').onchange = e=>{ state.sort=e.target.value; renderGrid(); };
 $('#toggleFilters').onclick = ()=> $('#filters').classList.toggle('open');
 $('#clearFilters').onclick = ()=>{ Object.assign(state,{cat:null,q:'',maxPrice:5000,free:false,deal:false,onlyFav:false,sort:'rel'}); $('#q').value=''; $('#fPrice').value=5000; $('#fPriceLbl').textContent='Hasta S/ 5,000'; ['#fShip','#fDeal','#fFav'].forEach(s=>$(s).checked=false); $('#fSort').value='rel'; renderAll(); };
+
+/* Admin local de demostración: los cambios se guardan solo en este navegador. */
+let editingProductId = null;
+function persistProducts(nextProducts){
+  try{
+    localStorage.setItem('kanasta-products', JSON.stringify(nextProducts));
+  }catch(error){
+    console.error('No se pudo guardar el catálogo local.', error);
+    toast('No se pudo guardar el producto en este navegador');
+    return false;
+  }
+  PRODUCTS = nextProducts;
+  return true;
+}
+function resetAdminForm(){
+  editingProductId = null;
+  $('#adminForm').reset();
+  $('#adminSave').textContent = 'Agregar producto';
+  $('#adminCancel').hidden = true;
+}
+function renderAdmin(){
+  $('#adminList').innerHTML = PRODUCTS.map(product=>`
+    <article class="admin-item">
+      <div><b>${escapeHTML(product.name)}</b><small>${catOf(product.cat).name} · ${fmt(product.price)} · ${escapeHTML(product.seller)}</small></div>
+      <div class="admin-item-actions">
+        <button class="link" type="button" data-admin-edit="${product.id}">Editar</button>
+        <button class="link admin-delete" type="button" data-admin-delete="${product.id}">Quitar</button>
+      </div>
+    </article>
+  `).join('');
+}
+function openAdmin(){
+  $('#adminCategory').innerHTML = CATS.map(category=>`<option value="${category.id}">${category.name}</option>`).join('');
+  $('#adminPanel').hidden = false;
+  renderAdmin();
+  $('#adminPanel').scrollIntoView({behavior:'smooth'});
+}
+$('#adminToggle').addEventListener('click', openAdmin);
+$('#closeAdmin').addEventListener('click', ()=>{ resetAdminForm(); $('#adminPanel').hidden = true; });
+$('#adminCancel').addEventListener('click', resetAdminForm);
+$('#adminForm').addEventListener('submit', event=>{
+  event.preventDefault();
+  const name = $('#adminName').value.trim();
+  const price = Number($('#adminPrice').value);
+  const oldPriceInput = $('#adminOldPrice').value;
+  const old = oldPriceInput ? Number(oldPriceInput) : null;
+  const category = $('#adminCategory').value;
+  const seller = $('#adminSeller').value.trim();
+  if(!name || !seller || !CATS.some(item=>item.id===category) || !Number.isFinite(price) || price<=0 ||
+      (old!==null && (!Number.isFinite(old) || old<=price))){
+    toast('Revisa los datos: el precio anterior debe superar el precio actual');
+    return;
+  }
+  const current = editingProductId===null ? null : PRODUCTS.find(product=>product.id===editingProductId);
+  const product = {
+    id: current?.id ?? Math.max(0,...PRODUCTS.map(item=>item.id))+1,
+    name, cat:category, price, old, rating:current?.rating ?? 4.5,
+    reviews:current?.reviews ?? 0, free:$('#adminFree').checked,
+    seller, specs:current?.specs ?? {}
+  };
+  const next = current
+    ? PRODUCTS.map(item=>item.id===editingProductId ? product : item)
+    : [...PRODUCTS, product];
+  if(!persistProducts(next)) return;
+  resetAdminForm();
+  renderAll();
+  renderAdmin();
+  toast(current ? 'Producto actualizado en este navegador' : 'Producto agregado en este navegador');
+});
+$('#adminList').addEventListener('click', event=>{
+  const editButton = event.target.closest('[data-admin-edit]');
+  if(editButton){
+    const product = PRODUCTS.find(item=>item.id===Number(editButton.dataset.adminEdit));
+    if(!product) return;
+    editingProductId = product.id;
+    $('#adminName').value = product.name;
+    $('#adminCategory').value = product.cat;
+    $('#adminPrice').value = product.price;
+    $('#adminOldPrice').value = product.old ?? '';
+    $('#adminSeller').value = product.seller;
+    $('#adminFree').checked = product.free;
+    $('#adminSave').textContent = 'Guardar cambios';
+    $('#adminCancel').hidden = false;
+    $('#adminName').focus();
+    return;
+  }
+  const deleteButton = event.target.closest('[data-admin-delete]');
+  if(!deleteButton) return;
+  const id = Number(deleteButton.dataset.adminDelete);
+  const next = PRODUCTS.filter(product=>product.id!==id);
+  if(next.length===PRODUCTS.length) return;
+  if(!persistProducts(next)) return;
+  delete state.cart[id];
+  state.favs.delete(id);
+  save('kanasta-cart',state.cart);
+  save('kanasta-favs',[...state.favs]);
+  resetAdminForm();
+  renderAll();
+  renderAdmin();
+  toast('Producto quitado de este navegador');
+});
 
 /* Carrusel */
 const slides=$('#slides'); let cur=0;
